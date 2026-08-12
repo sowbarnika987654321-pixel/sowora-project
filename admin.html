@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — SOWORA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #aa0018;
+      --red-light: #d40020;
+      --pink: #f9c5c7;
+      --pink-soft: #fce8e9;
+      --ink: #14101a;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --sidebar-w: 260px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--ink);
+      color: #fff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: url('https://grainy-gradients.vercel.app/noise.svg');
+      opacity: .03;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    
+    /* Login Screen */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 1000;
+      background: var(--ink);
+    }
+    .login-box {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 420px;
+      max-width: 90vw;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .login-box h1 {
+      font-size: 26px;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 24px;
+      letter-spacing: 0.05em;
+    }
+    .login-box h1 span { color: var(--pink); }
+    .login-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 16px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .2s;
+    }
+    .login-input:focus { border-color: var(--red-light); }
+    .login-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      background: var(--red);
+      color: #fff;
+      padding: 16px;
+      text-transform: uppercase;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .login-btn:hover { background: var(--red-light); transform: translateY(-1px); }
+    .login-error {
+      color: #ff6b6b;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+      background: rgba(255,0,0,0.1);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    /* Cinematic admin entry screen */
+    .entry-flash { position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center; overflow: hidden; background: #050306; isolation: isolate; animation: entry-exit 2.9s cubic-bezier(.76,0,.24,1) forwards; }
+    .entry-flash::before, .entry-flash::after { content: ''; position: absolute; inset: -25%; z-index: -1; }
+    .entry-flash::before { background: conic-gradient(from 225deg at 50% 50%, transparent 0 16%, #7b0013 21%, #e8002c 25%, transparent 30% 68%, #d40020 75%, transparent 81%); filter: blur(18px); opacity: 0; animation: entry-energy 1.85s cubic-bezier(.2,.8,.2,1) .22s forwards; }
+    .entry-flash::after { background: radial-gradient(circle at center, rgba(255,225,226,.95) 0 1px, rgba(212,0,32,.34) 2px, transparent 18%), linear-gradient(110deg, transparent 42%, rgba(255,255,255,.95) 49%, transparent 56%); transform: translateX(-140%) skewX(-18deg); animation: entry-slash .78s cubic-bezier(.2,.9,.3,1) .48s forwards; }
+    .entry-content { text-align: center; position: relative; padding: 30px; }
+    .entry-logo-wrap { width: min(42vw, 220px); height: min(42vw, 220px); min-width: 126px; min-height: 126px; border-radius: 50%; padding: 7px; background: linear-gradient(135deg, #fff 0%, #d40020 36%, #250008 70%, #fff 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.7), 0 0 28px #d40020, 0 0 90px rgba(212,0,32,.95); opacity: 0; transform: scale(.22) rotate(-20deg); animation: logo-impact .82s cubic-bezier(.12,.9,.24,1.2) .62s forwards, logo-breath .9s ease-in-out 1.47s 2; }
+    .entry-logo-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 50%; background: #0b080d; }
+    .entry-kicker, .entry-title { opacity: 0; text-transform: uppercase; }
+    .entry-kicker { margin: 24px 0 8px; color: var(--pink); font-size: 10px; letter-spacing: .42em; font-weight: 700; animation: title-in .42s ease .95s forwards; }
+    .entry-title { margin: 0; font-family: 'Arial Narrow', Impact, sans-serif; font-size: clamp(27px, 5vw, 54px); letter-spacing: .16em; line-height: 1; text-shadow: 0 4px 20px rgba(0,0,0,.8); animation: title-in .45s ease 1.08s forwards; }
+    .entry-title span { color: #ed1739; }
+    .entry-skip { position: absolute; right: 24px; bottom: 22px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: rgba(255,255,255,.7); border-radius: 999px; font: 600 10px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+    @keyframes entry-energy { 0% { opacity: 0; transform: scale(.35) rotate(0deg); } 28% { opacity: .95; } 100% { opacity: .4; transform: scale(1.28) rotate(76deg); } }
+    @keyframes entry-slash { to { transform: translateX(150%) skewX(-18deg); } }
+    @keyframes logo-impact { 0% { opacity: 0; transform: scale(.22) rotate(-20deg); } 64% { opacity: 1; transform: scale(1.13) rotate(3deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes logo-breath { 50% { transform: scale(1.045); box-shadow: 0 0 0 2px rgba(255,255,255,.8), 0 0 48px #ed1739, 0 0 135px rgba(212,0,32,.85); } }
+    @keyframes title-in { to { opacity: 1; transform: translateY(0); } from { opacity: 0; transform: translateY(14px); } }
+    @keyframes entry-exit { 0%, 77% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .entry-flash.is-skipped { animation: none; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility .35s; }
+    @media (prefers-reduced-motion: reduce) { .entry-flash, .entry-flash::before, .entry-flash::after, .entry-logo-wrap, .entry-kicker, .entry-title { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+    
+    /* Layout */
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      height: 64px;
+      background: rgba(20, 16, 26, 0.95);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid var(--card-border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+    .mobile-header h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; }
+    .mobile-header h2 span { color: var(--pink); }
+    .menu-toggle {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sidebar {
+      background: rgba(20, 16, 26, 0.98);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--card-border);
+      padding: 28px 0;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform .3s ease;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 24px;
+      margin-bottom: 36px;
+    }
+    .sidebar-brand .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--red);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 4px 15px rgba(170,0,24,0.4);
+    }
+    .sidebar-brand h2 {
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+    }
+    .sidebar-brand small {
+      font-size: 11px;
+      color: var(--pink);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all .2s;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+    .nav-item.active {
+      color: #fff;
+      background: rgba(170, 0, 24, 0.18);
+      border-left-color: var(--red-light);
+      font-weight: 600;
+    }
+    .nav-item svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .logout-btn {
+      margin: 16px 24px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all .2s;
+    }
+    .logout-btn:hover { background: rgba(170, 0, 24, 0.2); color: #fff; border-color: var(--red); }
+    
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 150;
+    }
+
+    .main-content {
+      margin-left: var(--sidebar-w);
+      width: calc(100% - var(--sidebar-w));
+      padding: 36px 40px;
+      min-height: 100vh;
+      min-width: 0;
+    }
+    .page-header {
+      margin-bottom: 28px;
+    }
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .page-header h1 span { color: var(--pink); }
+    
+    .panel { display: none; width: 100%; }
+    .panel.active { display: block; animation: fadeIn .3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Responsive Split Grid Layout for Panels */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+      width: 100%;
+    }
+
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .form-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      letter-spacing: 0.03em;
+      color: var(--pink);
+    }
+    
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-field { width: 100%; }
+    .form-field label {
+      display: block;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      border-color: var(--red-light);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .form-field select option { background: var(--ink); color: #fff; }
+    
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      background: var(--red);
+      color: #fff;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:hover { background: var(--red-light); transform: translateY(-1px); }
+    .btn-block { width: 100%; margin-top: 8px; }
+    .btn-sm { padding: 8px 14px; font-size: 12px; border-radius: 8px; }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    .btn-danger { background: rgba(170, 0, 24, 0.2); border: 1px solid rgba(170, 0, 24, 0.4); color: var(--pink); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+    
+    .data-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      overflow: hidden;
+      width: 100%;
+      min-width: 0;
+    }
+    .data-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .data-header h3 { font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .data-list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .data-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background .2s;
+      min-width: 0;
+    }
+    .data-row:hover { background: rgba(255, 255, 255, 0.04); }
+    .data-row img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: rgba(0,0,0,0.2); flex-shrink: 0; }
+    .data-row .dr-info { flex: 1; min-width: 0; }
+    .data-row .dr-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .data-row .dr-info small { font-size: 12px; color: rgba(255, 255, 255, 0.4); display: block; }
+    .data-row .dr-price { font-weight: 700; font-size: 16px; color: var(--pink); margin-right: 8px; flex-shrink: 0; }
+    .action-group { display: flex; gap: 8px; flex-shrink: 0; }
+    
+    /* Orders Styling */
+    .orders-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+    .order-row {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+    }
+    .order-row .or-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .order-row .or-id { font-size: 15px; font-weight: 700; }
+    .order-row .or-id small { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.4); font-weight: 400; margin-top: 4px; }
+    
+    .order-customer-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .order-customer-box div span { color: rgba(255,255,255,0.4); font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .order-customer-box div strong { color: #fff; font-weight: 600; }
+
+    .order-row .or-items { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .order-row .or-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .order-row .or-item img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .order-row .or-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .order-row .or-total { font-size: 22px; font-weight: 700; color: var(--pink); }
+    
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-badge.pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .status-badge.confirmed { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .status-badge.in-progress { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .status-badge.completed { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .status-badge.cancelled { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    
+    .status-select {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+    }
+    .status-select option { background: var(--ink); }
+    
+    .upload-box {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .upload-box:hover { border-color: var(--red-light); background: rgba(255, 255, 255, 0.04); }
+    .upload-box img { max-width: 100%; max-height: 140px; border-radius: 10px; margin-top: 10px; object-fit: cover; }
+     .brand-logo {
+     width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    /* background: var(--red); */
+    /* border: 0.5px solid rgb(255 255 255); */
+    display: grid;
+    place-items: center;
+
+
+    }
+    .custom-ref-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: transform .2s;
+    }
+    .custom-ref-img:hover { transform: scale(1.01); }
+
+    .custom-detail {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .custom-detail div {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .custom-detail label {
+      display: block;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.4);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .custom-detail span { font-size: 13px; font-weight: 600; }
+    
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      transform: translateY(90px);
+      opacity: 0;
+      background: rgba(20, 16, 26, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(170, 0, 24, 0.4);
+      color: #fff;
+      padding: 16px 24px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all .35s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Modal for Image Preview */
+    .img-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(10px);
+      z-index: 700;
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .img-modal.open { display: grid; }
+    .img-modal img { max-width: 90vw; max-height: 85vh; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1100px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .mobile-header { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main-content { margin-left: 0; width: 100%; padding: 84px 20px 40px; }
+      .form-row-2col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="entry-flash" id="entryFlash" role="status" aria-label="Sowora admin is opening">
+    <div class="entry-content">
+      <div class="entry-logo-wrap"><img src="./assets/logo.jpeg" alt="Sowora logo" /></div>
+      <br>
+      <h1 class="entry-title">Sow<span>o</span>ra Admin</h1>
+    </div>
+    <button class="entry-skip" type="button" id="skipEntry">Skip intro</button>
+  </div>
+
+  <!-- Admin Login -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <h1>Admin <span>Panel</span></h1>
+      <div class="login-error" id="loginError">Invalid credentials. Try again.</div>
+      <input type="text" class="login-input" id="adminUser" placeholder="Username" autocomplete="username" value="admin" />
+      <input type="password" class="login-input" id="adminPass" placeholder="Password" autocomplete="current-password" value="admin@123" />
+      <button class="login-btn" id="loginBtn">Enter Dashboard</button>
+    </div>
+  </div>
+
+  <div class="admin-layout" style="display:none" id="adminLayout">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <h2>Art <span>Admin</span></h2>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-brand">
+
+          <!-- <div class="logo-icon">A</div> -->
+                <img class="brand-logo" src="./assets/logo.jpeg" alt="">
+
+
+          <div><h2>SOWORA Admin</h2><small>Dashboard</small></div>
+        </div>
+        <nav class="nav-list">
+          <a class="nav-item active" data-panel="products">
+            <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+            Products
+          </a>
+          <a class="nav-item" data-panel="categories">
+            <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            Categories
+          </a>
+          <a class="nav-item" data-panel="orders">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Normal Orders
+          </a>
+          <a class="nav-item" data-panel="custom">
+            <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+            Custom Orders
+          </a>
+        </nav>
+      </div>
+      <button class="logout-btn" id="logoutAdminBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </aside>
+
+    <div class="main-content">
+      <!-- PRODUCTS PANEL -->
+      <div class="panel active" id="panel-products">
+        <div class="page-header"><h1>Manage <span>Products</span></h1></div>
+        <div class="split-grid">
+          <div class="form-card">
+            <h3 id="prodFormTitle">Add New Product</h3>
+            <input type="hidden" id="editProdId" value="" />
+            <div class="form-grid">
+              <div class="form-field"><label>Product Name</label><input type="text" id="prodName" placeholder="e.g. Premium Oil Color Set" /></div>
+              
+              <div class="form-row-2col">
+                <div class="form-field"><label>Category</label><select id="prodCategory"></select></div>
+                <div class="form-field"><label>Price (₹)</label><input type="number" id="prodPrice" placeholder="999" min="0" /></div>
+              </div>
+
+              <div class="form-field"><label>Stock Quantity</label><input type="number" id="prodStock" placeholder="50" min="0" /></div>
+              <div class="form-field"><label>Description</label><textarea id="prodDesc" rows="3" placeholder="Brief product description…"></textarea></div>
+              
+              <div class="form-field">
+                <label>Product Image</label>
+                <div class="upload-box" id="prodUploadBox">
+                  <p id="prodUploadText">📁 Click to select image file</p>
+                  <input type="file" id="prodFileInput" accept="image/*" style="display:none" />
+                </div>
+                <div style="text-align:center;margin:8px 0;font-size:11px;color:rgba(255,255,255,0.4)">OR PASTE IMAGE URL</div>
+                <input type="url" id="prodImageUrlInput" placeholder="https://images.unsplash.com/..." />
+              </div>
+            </div>
+            <button class="btn btn-block" id="addProdBtn">Add Product</button>
+            <button class="btn btn-block btn-secondary" id="cancelProdEditBtn" style="display:none">Cancel Edit</button>
+          </div>
+
+          <div class="data-card">
+            <div class="data-header">
+              <h3>All Products</h3>
+              <span id="prodCountBadge" style="font-size:12px;color:rgba(255,255,255,0.5)">0 items</span>
+            </div>
+            <div class="data-list" id="prodList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORIES PANEL -->
+      <div class="panel" id="panel-categories">
+        <div class="page-header"><h1>Manage <span>Categories</span></h1></div>
+        <div class="split-grid">
+          <div class="form-card">
+            <h3 id="catFormTitle">Add New Category</h3>
+            <input type="hidden" id="editCatId" value="" />
+            <div class="form-grid">
+              <div class="form-row-2col">
+                <div class="form-field"><label>Category Name</label><input type="text" id="catName" placeholder="e.g. Paintings" /></div>
+                <div class="form-field"><label>Icon (Emoji)</label><input type="text" id="catIcon" placeholder="🎨" maxlength="4" /></div>
+              </div>
+            </div>
+            <button class="btn btn-block" id="addCatBtn">Add Category</button>
+            <button class="btn btn-block btn-secondary" id="cancelCatEditBtn" style="display:none">Cancel Edit</button>
+          </div>
+
+          <div class="data-card">
+            <div class="data-header">
+              <h3>Existing Categories</h3>
+              <span id="catCountBadge" style="font-size:12px;color:rgba(255,255,255,0.5)">0 categories</span>
+            </div>
+            <div class="data-list" id="catList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NORMAL ORDERS PANEL -->
+      <div class="panel" id="panel-orders">
+        <div class="page-header"><h1>Normal <span>Orders</span></h1></div>
+        <div class="orders-grid" id="ordersList"></div>
+      </div>
+
+      <!-- CUSTOM ORDERS PANEL -->
+      <div class="panel" id="panel-custom">
+        <div class="page-header"><h1>Customized <span>Art Orders</span></h1></div>
+        <div class="orders-grid" id="customList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="img-modal" id="imgModal">
+    <img id="modalImgPreview" src="" alt="Full view" />
+  </div>
+
+  <script type="module">
+    const entryFlash = document.getElementById('entryFlash');
+    const skipEntry = document.getElementById('skipEntry');
+    skipEntry.addEventListener('click', () => entryFlash.classList.add('is-skipped'));
+    window.setTimeout(() => entryFlash.remove(), 3100);
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, get, set, push, remove, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD3jRN-9dE-cIwTsmlCStAUWS92PzsANOQ",
+      authDomain: "fir-70583.firebaseapp.com",
+      databaseURL: "https://fir-70583-default-rtdb.firebaseio.com",
+      projectId: "fir-70583",
+      storageBucket: "fir-70583.firebasestorage.app",
+      messagingSenderId: "565108566181",
+      appId: "1:565108566181:web:c2caa1a87416ffe2c6054c"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const toast = document.getElementById('toast');
+    function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); }
+
+    // Image Modal Preview
+    const imgModal = document.getElementById('imgModal');
+    const modalImgPreview = document.getElementById('modalImgPreview');
+    function openImageModal(src) { modalImgPreview.src = src; imgModal.classList.add('open'); }
+    imgModal.addEventListener('click', () => imgModal.classList.remove('open'));
+
+    // Mobile Sidebar Navigation
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('open');
+      sidebarOverlay.classList.toggle('open');
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('open');
+    }
+    if (menuToggle) menuToggle.addEventListener('click', toggleSidebar);
+    if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+    // Check existing Admin session
+    if (sessionStorage.getItem('adminLoggedIn') === 'true') {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminLayout').style.display = 'flex';
+      loadEverything();
+    }
+
+    // Admin Login
+    document.getElementById('loginBtn').addEventListener('click', handleAdminLogin);
+    document.getElementById('adminPass').addEventListener('keypress', (e) => { if (e.key === 'Enter') handleAdminLogin(); });
+
+    function handleAdminLogin() {
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value.trim();
+      if (u === 'admin' && p === 'admin@123') {
+        sessionStorage.setItem('adminLoggedIn', 'true');
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminLayout').style.display = 'flex';
+        loadEverything();
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    document.getElementById('logoutAdminBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('adminLoggedIn');
+      window.location.reload();
+    });
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        item.classList.add('active');
+        document.getElementById('panel-' + item.dataset.panel).classList.add('active');
+        closeSidebar();
+      });
+    });
+
+    let categories = {}, products = [];
+
+    function loadEverything() {
+      loadCategories(); loadProducts(); loadOrders(); loadCustomOrders();
+    }
+
+    // CATEGORIES
+    async function loadCategories() {
+      const snap = await get(ref(db, 'categories'));
+      categories = snap.val() || {};
+      renderCategories(); renderCategorySelect();
+    }
+
+    function renderCategories() {
+      const list = document.getElementById('catList');
+      const entries = Object.entries(categories);
+      document.getElementById('catCountBadge').textContent = `${entries.length} categories`;
+      
+      if (entries.length === 0) return list.innerHTML = '<div class="data-row"><p style="color:rgba(255,255,255,0.4)">No categories yet. Create your first category on the left.</p></div>';
+      
+      list.innerHTML = entries.map(([id, cat]) => `
+        <div class="data-row">
+          <div style="width:44px;height:44px;border-radius:10px;background:rgba(170,0,24,0.2);display:grid;place-items:center;font-size:22px;border:1px solid rgba(170,0,24,0.3);flex-shrink:0">${cat.icon || '🎨'}</div>
+          <div class="dr-info">
+            <h4>${cat.name}</h4>
+            <small>ID: ${id}</small>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-sm btn-secondary" data-edit-cat="${id}">Edit</button>
+            <button class="btn btn-sm btn-danger" data-del-cat="${id}">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-edit-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.editCat;
+          const cat = categories[id];
+          if (!cat) return;
+          document.getElementById('editCatId').value = id;
+          document.getElementById('catName').value = cat.name;
+          document.getElementById('catIcon').value = cat.icon || '🎨';
+          document.getElementById('catFormTitle').textContent = 'Edit Category';
+          document.getElementById('addCatBtn').textContent = 'Update Category';
+          document.getElementById('cancelCatEditBtn').style.display = 'block';
+        });
+      });
+
+      list.querySelectorAll('[data-del-cat]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to delete this category?')) return;
+          await remove(ref(db, 'categories/' + btn.dataset.delCat));
+          showToast('Category deleted'); loadCategories();
+        });
+      });
+    }
+
+    document.getElementById('cancelCatEditBtn').addEventListener('click', resetCatForm);
+
+    function resetCatForm() {
+      document.getElementById('editCatId').value = '';
+      document.getElementById('catName').value = '';
+      document.getElementById('catIcon').value = '';
+      document.getElementById('catFormTitle').textContent = 'Add New Category';
+      document.getElementById('addCatBtn').textContent = 'Add Category';
+      document.getElementById('cancelCatEditBtn').style.display = 'none';
+    }
+
+    function renderCategorySelect() {
+      let html = '<option value="">Select category…</option>';
+      for (const [id, cat] of Object.entries(categories)) html += `<option value="${id}">${cat.icon || '🎨'} ${cat.name}</option>`;
+      document.getElementById('prodCategory').innerHTML = html;
+    }
+
+    document.getElementById('addCatBtn').addEventListener('click', async () => {
+      const name = document.getElementById('catName').value.trim();
+      const icon = document.getElementById('catIcon').value.trim() || '🎨';
+      const editId = document.getElementById('editCatId').value;
+      
+      if (!name) return showToast('Enter category name');
+
+      if (editId) {
+        await update(ref(db, 'categories/' + editId), { name, icon });
+        showToast('Category updated!');
+        resetCatForm();
+      } else {
+        const catRef = push(ref(db, 'categories'));
+        await set(catRef, { id: catRef.key, name, icon });
+        document.getElementById('catName').value = ''; 
+        document.getElementById('catIcon').value = '';
+        showToast('Category added!');
+      }
+      loadCategories();
+    });
+
+    // PRODUCTS
+    async function loadProducts() {
+      const snap = await get(ref(db, 'products'));
+      const data = snap.val() || {};
+      products = Object.entries(data).map(([id, p]) => ({ id, ...p }));
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const list = document.getElementById('prodList');
+      document.getElementById('prodCountBadge').textContent = `${products.length} products`;
+
+      if (products.length === 0) return list.innerHTML = '<div class="data-row"><p style="color:rgba(255,255,255,0.4)">No products yet. Add your first product on the left.</p></div>';
+
+      list.innerHTML = products.map(p => {
+        const catName = categories[p.category]?.name || 'Uncategorized';
+        return `
+          <div class="data-row">
+            <img src="${p.imageUrl || 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=100'}" alt="${p.name}" />
+            <div class="dr-info">
+              <h4>${p.name}</h4>
+              <small>${catName} • Stock: <strong>${p.stock || 0}</strong></small>
+            </div>
+            <div class="dr-price">₹${p.price || 0}</div>
+            <div class="action-group">
+              <button class="btn btn-sm btn-secondary" data-edit-prod="${p.id}">Edit</button>
+              <button class="btn btn-sm btn-danger" data-del-prod="${p.id}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-edit-prod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = products.find(x => x.id === btn.dataset.editProd);
+          if (!p) return;
+          document.getElementById('editProdId').value = p.id;
+          document.getElementById('prodName').value = p.name;
+          document.getElementById('prodCategory').value = p.category || '';
+          document.getElementById('prodPrice').value = p.price || 0;
+          document.getElementById('prodStock').value = p.stock || 0;
+          document.getElementById('prodDesc').value = p.description || '';
+          document.getElementById('prodImageUrlInput').value = p.imageUrl || '';
+          productImageUrl = p.imageUrl || null;
+          if (productImageUrl) {
+            document.getElementById('prodUploadBox').innerHTML = `<img src="${productImageUrl}" alt="Preview" /><p style="font-size:11px;margin-top:6px">Click to change file</p>`;
+          }
+          document.getElementById('prodFormTitle').textContent = 'Edit Product';
+          document.getElementById('addProdBtn').textContent = 'Update Product';
+          document.getElementById('cancelProdEditBtn').style.display = 'block';
+        });
+      });
+
+      list.querySelectorAll('[data-del-prod]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to delete this product?')) return;
+          await remove(ref(db, 'products/' + btn.dataset.delProd));
+          showToast('Product deleted'); loadProducts();
+        });
+      });
+    }
+
+    let productImageUrl = null;
+    const prodUploadBox = document.getElementById('prodUploadBox');
+    const prodFileInput = document.getElementById('prodFileInput');
+
+    prodUploadBox.addEventListener('click', () => prodFileInput.click());
+    prodFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      showToast('Processing image…');
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        productImageUrl = evt.target.result;
+        prodUploadBox.innerHTML = `<img src="${productImageUrl}" alt="Preview" /><p style="font-size:11px;margin-top:6px;color:#34d399">✓ File loaded. Click to change.</p>`;
+        showToast('Image ready!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('prodImageUrlInput').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        productImageUrl = val;
+        prodUploadBox.innerHTML = `<img src="${val}" alt="Preview" onerror="this.src='https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=100'" /><p style="font-size:11px;margin-top:6px">URL preview</p>`;
+      }
+    });
+
+    document.getElementById('cancelProdEditBtn').addEventListener('click', resetProdForm);
+
+    function resetProdForm() {
+      document.getElementById('editProdId').value = '';
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodCategory').value = '';
+      document.getElementById('prodPrice').value = '';
+      document.getElementById('prodStock').value = '';
+      document.getElementById('prodDesc').value = '';
+      document.getElementById('prodImageUrlInput').value = '';
+      productImageUrl = null;
+      prodUploadBox.innerHTML = '<p id="prodUploadText">📁 Click to select image file</p>';
+      prodFileInput.value = '';
+      document.getElementById('prodFormTitle').textContent = 'Add New Product';
+      document.getElementById('addProdBtn').textContent = 'Add Product';
+      document.getElementById('cancelProdEditBtn').style.display = 'none';
+    }
+
+    document.getElementById('addProdBtn').addEventListener('click', async () => {
+      const editId = document.getElementById('editProdId').value;
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+      const stock = parseInt(document.getElementById('prodStock').value) || 0;
+      const description = document.getElementById('prodDesc').value.trim();
+      const urlInput = document.getElementById('prodImageUrlInput').value.trim();
+      const finalImage = productImageUrl || urlInput;
+
+      if (!name) return showToast('Enter product name');
+      if (!category) return showToast('Select a category');
+      if (!finalImage) return showToast('Select an image file or enter image URL');
+
+      if (editId) {
+        await update(ref(db, 'products/' + editId), {
+          name, category, price, stock, description, imageUrl: finalImage
+        });
+        showToast('Product updated!');
+        resetProdForm();
+      } else {
+        const prodRef = push(ref(db, 'products'));
+        await set(prodRef, {
+          id: prodRef.key, name, category, price, stock, description, imageUrl: finalImage, createdAt: Date.now()
+        });
+        showToast('Product added!');
+        resetProdForm();
+      }
+      loadProducts();
+    });
+
+    // NORMAL ORDERS
+    async function loadOrders() {
+      const snap = await get(ref(db, 'orders'));
+      const data = snap.val() || {};
+      const orders = Object.entries(data).map(([id, o]) => ({ id, ...o })).reverse();
+      const list = document.getElementById('ordersList');
+      if (orders.length === 0) return list.innerHTML = '<div class="order-row"><p style="color:rgba(255,255,255,0.4)">No normal orders yet.</p></div>';
+      
+      list.innerHTML = orders.map(o => `
+        <div class="order-row">
+          <div class="or-top">
+            <div class="or-id">
+              Order #${o.id.slice(-8).toUpperCase()}
+              <small>Placed on: ${new Date(o.createdAt || 0).toLocaleString('en-IN')}</small>
+            </div>
+            <span class="status-badge ${o.status || 'pending'}">${o.status || 'pending'}</span>
+          </div>
+
+          <div class="order-customer-box">
+            <div><span>Customer Name</span><strong>${o.userName || 'Customer'}</strong></div>
+            <div><span>Email</span><strong>${o.userEmail || 'N/A'}</strong></div>
+            <div><span>Phone</span><strong>${o.userPhone || 'N/A'}</strong></div>
+            <div><span>Shipping Address</span><strong>${o.shippingAddress || 'N/A'}</strong></div>
+          </div>
+
+          <div class="or-items">
+            ${(o.items || []).map(i => `
+              <div class="or-item">
+                <img src="${i.imageUrl || 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=100'}" alt="${i.name}" />
+                <div>
+                  <div style="font-weight:600">${i.name}</div>
+                  <div style="font-size:11px;color:rgba(255,255,255,0.5)">Qty: ${i.qty} × ₹${i.price}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="or-bottom">
+            <div class="or-total">Total: ₹${o.total || 0}</div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <select class="status-select" data-order-id="${o.id}">
+                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Completed</option>
+                <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+              <button class="btn btn-sm btn-danger" data-del-order="${o.id}">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.status-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          await update(ref(db, 'orders/' + sel.dataset.orderId), { status: sel.value });
+          showToast('Status updated'); loadOrders();
+        });
+      });
+
+      list.querySelectorAll('[data-del-order]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to delete this order?')) return;
+          await remove(ref(db, 'orders/' + btn.dataset.delOrder));
+          showToast('Order deleted'); loadOrders();
+        });
+      });
+    }
+
+    // CUSTOM ORDERS
+    async function loadCustomOrders() {
+      const snap = await get(ref(db, 'users_custom_orders'));
+      const data = snap.val() || {};
+      const orders = Object.entries(data).map(([id, o]) => ({ id, ...o })).reverse();
+      const list = document.getElementById('customList');
+      if (orders.length === 0) return list.innerHTML = '<div class="order-row"><p style="color:rgba(255,255,255,0.4)">No custom art orders yet.</p></div>';
+      
+      list.innerHTML = orders.map(o => `
+        <div class="order-row">
+          <div class="or-top">
+            <div class="or-id">
+              Custom Order #${o.id.slice(-8).toUpperCase()}
+              <small>Placed on: ${new Date(o.createdAt || 0).toLocaleString('en-IN')}</small>
+            </div>
+            <span class="status-badge ${o.status || 'pending'}">${o.status || 'pending'}</span>
+          </div>
+
+          <div class="order-customer-box">
+            <div><span>Customer Name</span><strong>${o.userName || 'Customer'}</strong></div>
+            <div><span>Email</span><strong>${o.userEmail || 'N/A'}</strong></div>
+            <div><span>Phone</span><strong>${o.userPhone || 'N/A'}</strong></div>
+            <div><span>Shipping Address</span><strong>${o.shippingAddress || 'N/A'}</strong></div>
+          </div>
+
+          ${o.referenceImageUrl ? `<img src="${o.referenceImageUrl}" class="custom-ref-img" data-zoom-img="${o.referenceImageUrl}" title="Click to view full image" alt="Reference" />` : ''}
+
+          <div class="custom-detail">
+            <div><label>Medium</label><span>${o.medium || '—'}</span></div>
+            <div><label>Size</label><span>${o.size || '—'}</span></div>
+            <div><label>Quantity</label><span>${o.quantity || 1}</span></div>
+            <div><label>Style</label><span>${o.style || 'Any'}</span></div>
+          </div>
+
+          ${o.description ? `<p style="font-size:13px;color:rgba(255,255,255,0.8);margin-bottom:16px;background:rgba(255,255,255,0.03);padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.05)"><strong>Description:</strong> ${o.description}</p>` : ''}
+
+          <div class="or-bottom">
+            <div class="or-total">₹${o.estimatedPrice || 0} <small style="font-size:11px;color:rgba(255,255,255,0.4);font-weight:400">estimated</small></div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <select class="status-select" data-custom-id="${o.id}">
+                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="in-progress" ${o.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Completed</option>
+                <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+              <button class="btn btn-sm btn-danger" data-del-custom="${o.id}">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-zoom-img]').forEach(img => {
+        img.addEventListener('click', () => openImageModal(img.dataset.zoomImg));
+      });
+
+      list.querySelectorAll('.status-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          await update(ref(db, 'users_custom_orders/' + sel.dataset.customId), { status: sel.value });
+          showToast('Status updated'); loadCustomOrders();
+        });
+      });
+
+      list.querySelectorAll('[data-del-custom]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to delete this custom order?')) return;
+          await remove(ref(db, 'users_custom_orders/' + btn.dataset.delCustom));
+          showToast('Custom order deleted'); loadCustomOrders();
+        });
+      });
+    }
+  </script>
+</body>
+</html>
